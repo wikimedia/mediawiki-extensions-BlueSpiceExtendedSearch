@@ -82,12 +82,14 @@ class RecentlyFoundHandler extends SimpleHandler {
 			'namespace' => $title->getNamespace(),
 			'url' => $title->getFullURL()
 		];
+		// Allow line break on title separator
+		$text = str_replace( '/', '/<wbr>', htmlspecialchars( $title->getPrefixedText() ) );
 
 		return Html::element( 'a', [
 			'href' => $title->getLocalURL(),
 			'class' => 'bs-traceable-link bs-recently-found-suggestion',
 			'data-bs-traceable-page' => json_encode( $data ),
 			'data-title' => $title->getPrefixedText()
-		], $title->getPrefixedText() );
+		], $text );
 	}
 }
