@@ -26,15 +26,18 @@ class SearchStats implements ISnapshotProvider {
 		$db = $this->loadBalancer->getConnection( DB_REPLICA );
 
 		$ts = $date->mwDate();
+		$nextDay = ( new \DateTime( $ts ) )->modify( '+1 day' )->format( 'Ymd' );
 		$res = $db->select(
 			[ 'bs_extendedsearch_history', 'user' ],
 			[ 'esh_term as term', 'esh_user as user_id', 'user_name', 'COUNT( esh_term ) as hits' ],
 			[
-				"esh_timestamp LIKE " . $db->addQuotes( "$ts%" ),
+				// Range instead of `LIKE`, as the column is not a string on all database types
+				$db->expr( 'esh_timestamp', '>=', $db->timestamp( $ts . '000000' ) ),
+				$db->expr( 'esh_timestamp', '<', $db->timestamp( $nextDay . '000000' ) ),
 			],
 			__METHOD__,
 			[
-				'GROUP BY' => 'esh_term, esh_user'
+				'GROUP BY' => 'esh_term, esh_user, user_name'
 			],
 			[
 				'user' => [
