@@ -50,6 +50,7 @@ class Lookup extends \ArrayObject {
 		$query = (array)$this;
 		unset( $query['searchInTypes'] );
 		unset( $query['excludeTypes'] );
+		unset( $query['literalTerm'] );
 		return $query;
 	}
 
@@ -1335,6 +1336,23 @@ class Lookup extends \ArrayObject {
 			return true;
 		}
 		return false;
+	}
+
+	/**
+	 * Search for the term literally, without any "query_string" syntax
+	 *
+	 * @return Lookup
+	 */
+	public function setLiteralTerm() {
+		$this->ensurePropertyPath( 'literalTerm', true );
+		return $this;
+	}
+
+	/**
+	 * @return bool
+	 */
+	public function getLiteralTerm() {
+		return isset( $this['literalTerm'] );
 	}
 
 	/**
