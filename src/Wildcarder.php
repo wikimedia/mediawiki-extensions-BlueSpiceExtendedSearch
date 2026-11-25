@@ -8,6 +8,11 @@ use MediaWiki\MediaWikiServices;
 class Wildcarder {
 
 	/**
+	 * Search for the term literally, without any "query_string" syntax
+	 */
+	public const LITERAL = 1;
+
+	/**
 	 * @var array
 	 */
 	protected $wildcardingOperators;
@@ -33,16 +38,23 @@ class Wildcarder {
 	protected $done = false;
 
 	/**
+	 * @var int
+	 */
+	protected $flags;
+
+	/**
 	 * @param string $original
+	 * @param int $flags
 	 * @return Wildcarder
 	 * @throws ConfigException
 	 */
-	public static function factory( $original ) {
+	public static function factory( $original, int $flags = 0 ) {
 		$config = MediaWikiServices::getInstance()->getConfigFactory()->makeConfig( 'bsg' );
 		return new static(
 			$original,
 			$config->get( 'ESWildcardingOperators' ),
-			$config->get( 'ESWildcardingSeparators' )
+			$config->get( 'ESWildcardingSeparators' ),
+			$flags
 		);
 	}
 
@@ -50,11 +62,15 @@ class Wildcarder {
 	 * @param string $original
 	 * @param array $wildcardingOperators
 	 * @param array $wildcardingSeparators
+	 * @param int $flags
 	 */
-	protected function __construct( $original, $wildcardingOperators, $wildcardingSeparators ) {
+	protected function __construct(
+		$original, $wildcardingOperators, $wildcardingSeparators, int $flags = 0
+	) {
 		$this->original = $original;
 		$this->wildcardingOperators = $wildcardingOperators;
 		$this->wildcardingSeparators = $wildcardingSeparators;
+		$this->flags = $flags;
 	}
 
 	/**
@@ -113,6 +129,10 @@ class Wildcarder {
 	 * @return bool
 	 */
 	public function containsOperators() {
+		if ( $this->flags & self::LITERAL ) {
+			return false;
+		}
+
 		$pattern = [];
 		foreach ( $this->wildcardingOperators  as $op ) {
 			$pattern[] = "\\$op";
@@ -124,7 +144,7 @@ class Wildcarder {
 		}
 
 		// Special operators should not be removable by config
-		if ( strpos( $this->original, 'AND' ) || strpos( $this->original, 'OR' ) ) {
+		if ( preg_match( '/\\b(AND|OR)\\b/', $this->original ) ) {
 			return true;
 		}
 		return false;
@@ -189,12 +209,30 @@ class Wildcarder {
 	 * @return array
 	 */
 	protected function getQuotedParts() {
+		if ( $this->flags & self::LITERAL ) {
+			return [];
+		}
+
 		$quoted = [];
 		preg_match_all( '/"([^"]*)"/', $this->wildcarded, $quoted );
 		return $quoted[1];
 	}
 
 	protected function escape() {
+		if ( $this->flags & self::LITERAL ) {
+			// Escape all reserved characters, so the term is free of "query_string" syntax
+			// https://docs.opensearch.org/latest/query-dsl/full-text/query-string/#reserved-characters
+			$this->wildcarded = str_replace( [ '<', '>' ], '', $this->wildcarded );
+			$this->wildcarded = preg_replace(
+				'/[\\\\+\-=&|!(){}\[\]^"~*?]/', '\\\\$0', $this->wildcarded
+			);
+			$this->wildcarded = preg_replace_callback(
+				'/\b(AND|OR|NOT)\b/',
+				static fn ( $matches ) => strtolower( $matches[0] ),
+				$this->wildcarded
+			);
+		}
+
 		$this->wildcarded = str_replace( ':', '\\:', $this->wildcarded );
 		$this->wildcarded = str_replace( '/', '\\/', $this->wildcarded );
 	}
