@@ -24,6 +24,7 @@ use MediaWiki\WikiMap\WikiMap;
 use MWStake\MediaWiki\Component\ManifestRegistry\ManifestRegistryFactory;
 use OpenSearch\Client;
 use OpenSearch\ClientBuilder;
+use OpenSearch\Common\Exceptions\BadRequest400Exception;
 use RuntimeException;
 use stdClass;
 use Throwable;
@@ -471,10 +472,8 @@ class Backend {
 		$origQS = $lookup->getQueryString();
 		$origTerm = $origQS['query'];
 
-		$lookupModifiers = $this->getLookupModifiers( $lookup, static::QUERY_TYPE_SEARCH );
-		foreach ( $lookupModifiers as $lookupModifier ) {
-			$lookupModifier->apply();
-		}
+		$origLookup = clone $lookup;
+		$lookupModifiers = $this->applySearchLookupModifiers( $lookup );
 
 		wfDebugLog(
 			'BSExtendedSearch',
@@ -483,7 +482,21 @@ class Backend {
 		);
 		try {
 			$spellcheck = $this->spellCheck( $lookup, $origTerm );
-			$results = $this->runRawQuery( $lookup );
+			try {
+				$results = $this->runRawQuery( $lookup );
+			} catch ( BadRequest400Exception $ex ) {
+				// Term is not valid "query_string" syntax, e.g. "foo (OR)", search for it literally instead
+				wfDebugLog(
+					'BSExtendedSearch',
+					__METHOD__ . " invalid query syntax, retrying as literal: {$ex->getMessage()}"
+				);
+				$lookup->exchangeArray( $origLookup->getArrayCopy() );
+				$lookup->setLiteralTerm();
+
+				$lookupModifiers = $this->applySearchLookupModifiers( $lookup );
+				$spellcheck = [ 'action' => static::SPELLCHECK_ACTION_IGNORE ];
+				$results = $this->runRawQuery( $lookup );
+			}
 		} catch ( Throwable $ex ) {
 			wfDebugLog(
 				'BSExtendedSearch',
@@ -942,4 +955,15 @@ class Backend {
 		return $sort;
 	}
 
+	/**
+	 * @param Lookup $lookup
+	 * @return ILookupModifier[] Applied modifiers
+	 */
+	private function applySearchLookupModifiers( Lookup $lookup ) {
+		$lookupModifiers = $this->getLookupModifiers( $lookup, static::QUERY_TYPE_SEARCH );
+		foreach ( $lookupModifiers as $lookupModifier ) {
+			$lookupModifier->apply();
+		}
+		return $lookupModifiers;
+	}
 }
