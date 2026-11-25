@@ -48,7 +48,10 @@ class BaseWildcarder extends LookupModifier {
 		$this->queryString = $this->lookup->getQueryString();
 		$this->originalQuery = trim( strip_tags( $this->queryString['query'] ) );
 
-		$wildcarder = Wildcarder::factory( $this->originalQuery );
+		$wildcarder = Wildcarder::factory(
+			$this->originalQuery,
+			$this->lookup->getLiteralTerm() ? Wildcarder::LITERAL : 0
+		);
 		$this->setWildcarded( $wildcarder->getWildcarded() );
 	}
 

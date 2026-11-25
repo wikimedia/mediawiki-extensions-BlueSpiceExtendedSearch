@@ -59,4 +59,37 @@ class WildcarderTest extends MediaWikiIntegrationTestCase {
 		$result = $wildcarder->getWildcarded();
 		$this->assertEquals( "/test|dumm(y|ies)\s/", $result );
 	}
+
+	/**
+	 * @covers \BS\ExtendedSearch\Wildcarder::containsOperators
+	 */
+	public function testContainsOperatorsBooleanWords() {
+		$this->assertTrue( Wildcarder::factory( 'foo AND bar' )->containsOperators() );
+		$this->assertTrue( Wildcarder::factory( 'OR bar' )->containsOperators() );
+		$this->assertFalse( Wildcarder::factory( 'ORGANIZATION BRAND' )->containsOperators() );
+	}
+
+	/**
+	 * @covers \BS\ExtendedSearch\Wildcarder::getWildcarded
+	 */
+	public function testWildcardLiteral() {
+		$wildcarder = Wildcarder::factory( 'Platform (Org', Wildcarder::LITERAL );
+		$this->assertEquals(
+			"(Platform OR *Platform OR Platform* OR *Platform*) (\\(Org OR *\\(Org OR \\(Org* OR *\\(Org*)",
+			$wildcarder->getWildcarded()
+		);
+
+		$wildcarder = Wildcarder::factory( 'say "hi"', Wildcarder::LITERAL );
+		$this->assertEquals(
+			"(say OR *say OR say* OR *say*) (\\\"hi\\\" OR *\\\"hi\\\" OR \\\"hi\\\"* OR *\\\"hi\\\"*)",
+			$wildcarder->getWildcarded()
+		);
+
+		// Backslashes added for ":" and "/" must not be escaped again
+		$wildcarder = Wildcarder::factory( 'a:b/c\\', Wildcarder::LITERAL );
+		$this->assertEquals(
+			"(a\\:b\\/c\\\\ OR *a\\:b\\/c\\\\ OR a\\:b\\/c\\\\* OR *a\\:b\\/c\\\\*)",
+			$wildcarder->getWildcarded()
+		);
+	}
 }
