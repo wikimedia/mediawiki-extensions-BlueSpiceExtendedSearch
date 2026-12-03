@@ -838,19 +838,20 @@ class Backend {
 	protected function logSearchHistory( $data ) {
 		$dbw = $this->lb->getConnection( DB_PRIMARY );
 
-		$dbw->insert(
-			'bs_extendedsearch_history',
-			[
+		$dbw->newInsertQueryBuilder()
+			->table( 'bs_extendedsearch_history' )
+			->row( [
 				'esh_user' => $data['user'],
 				'esh_term' => strtolower( $data['term'] ),
 				'esh_hits' => $data['total'],
 				'esh_hits_approximated' => $data['total_approximated'] ? 1 : 0,
-				'esh_timestamp' => $data['timestamp'],
+				'esh_timestamp' => $dbw->timestamp( $data['timestamp'] ),
 				'esh_autocorrected' => $data['autocorrected'] ? 1 : 0,
 				'esh_lookup' => serialize( $data['lookup'] )
-			],
-			__METHOD__
-		);
+			] )
+			->caller( __METHOD__ )
+			->ignore()
+			->execute();
 	}
 
 	/**
