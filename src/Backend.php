@@ -520,8 +520,14 @@ class Backend {
 		$formattedResultSet->total_approximated = $totalApproximated ? 1 : 0;
 
 		if ( $this->isHistoryTrackingEnabled() ) {
+			$user = $this->getContext()->getUser();
 			$searchHistoryInfo = [
-				'user' => $this->getContext()->getUser()->getId(),
+				'user' => $user->getId(),
+				'actor' => $user->isRegistered()
+					? MediaWikiServices::getInstance()->getActorNormalization()->acquireActorId(
+						$user, $this->lb->getConnection( DB_PRIMARY )
+					)
+					: 0,
 				'term' => $origTerm,
 				'total' => $results->getTotalHits(),
 				'total_approximated' => $totalApproximated,
@@ -842,6 +848,7 @@ class Backend {
 			->table( 'bs_extendedsearch_history' )
 			->row( [
 				'esh_user' => $data['user'],
+				'esh_actor' => $data['actor'] ?? 0,
 				'esh_term' => strtolower( $data['term'] ),
 				'esh_hits' => $data['total'],
 				'esh_hits_approximated' => $data['total_approximated'] ? 1 : 0,

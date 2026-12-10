@@ -40,10 +40,17 @@ class Handler implements IPrivacyHandler {
 	 * @return Status
 	 */
 	public function delete( User $userToDelete, User $deletedUser ) {
+		$actorId = $userToDelete->getActorId();
+		if ( !$actorId ) {
+			return Status::newGood();
+		}
 		$this->db->update(
 			'bs_extendedsearch_history',
-			[ 'esh_user' => $deletedUser->getId() ],
-			[ 'esh_user' => $userToDelete->getId() ],
+			[
+				'esh_user' => $deletedUser->getId(),
+				'esh_actor' => $deletedUser->getActorId()
+			],
+			[ 'esh_actor' => $actorId ],
 			__METHOD__
 		);
 
@@ -144,10 +151,14 @@ class Handler implements IPrivacyHandler {
 	 * @return Message[]
 	 */
 	protected function getSearchHistory( $user ) {
+		$actorId = $user->getActorId();
+		if ( !$actorId ) {
+			return [];
+		}
 		$res = $this->db->select(
 			'bs_extendedsearch_history',
 			[ 'esh_term', 'COUNT( esh_term ) as freq' ],
-			[ 'esh_user' => $user->getId() ],
+			[ 'esh_actor' => $actorId ],
 			__METHOD__,
 			[ 'GROUP BY' => 'esh_term' ]
 		);

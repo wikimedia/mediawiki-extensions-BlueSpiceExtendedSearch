@@ -47,7 +47,8 @@ return [
 		return new \BS\ExtendedSearch\SearchTracker(
 			$services->getDBLoadBalancer(),
 			$services->getTitleFactory(),
-			$services->getSpecialPageFactory()
+			$services->getSpecialPageFactory(),
+			$services->getActorNormalization()
 		);
 	},
 	'BSExtendedSearch.PluginManager' => static function ( MediaWikiServices $services ) {

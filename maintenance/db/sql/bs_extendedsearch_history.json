@@ -19,6 +19,15 @@
 				}
 			},
 			{
+				"name": "esh_actor",
+				"type": "bigint",
+				"options": {
+					"unsigned": true,
+					"notnull": true,
+					"default": 0
+				}
+			},
+			{
 				"name": "esh_term",
 				"type": "string",
 				"options": {
@@ -68,7 +77,13 @@
 				}
 			}
 		],
-		"indexes": [],
+		"indexes": [
+			{
+				"name": "esh_actor",
+				"columns": [ "esh_actor" ],
+				"unique": false
+			}
+		],
 		"pk": [
 			"esh_id"
 		]

@@ -5,8 +5,10 @@ namespace BS\ExtendedSearch;
 use MediaWiki\SpecialPage\SpecialPageFactory;
 use MediaWiki\Title\Title;
 use MediaWiki\Title\TitleFactory;
+use MediaWiki\User\ActorNormalization;
 use MediaWiki\User\UserIdentity;
 use Wikimedia\Rdbms\ILoadBalancer;
+use Wikimedia\Rdbms\IReadableDatabase;
 
 class SearchTracker {
 
@@ -26,16 +28,24 @@ class SearchTracker {
 	private $specialPageFactory;
 
 	/**
+	 * @var ActorNormalization
+	 */
+	private $actorNormalization;
+
+	/**
 	 * @param ILoadBalancer $loadBalancer
 	 * @param TitleFactory $titleFactory
 	 * @param SpecialPageFactory $specialPageFactory
+	 * @param ActorNormalization $actorNormalization
 	 */
 	public function __construct(
-		ILoadBalancer $loadBalancer, TitleFactory $titleFactory, SpecialPageFactory $specialPageFactory
+		ILoadBalancer $loadBalancer, TitleFactory $titleFactory, SpecialPageFactory $specialPageFactory,
+		ActorNormalization $actorNormalization
 	) {
 		$this->loadBalancer = $loadBalancer;
 		$this->titleFactory = $titleFactory;
 		$this->specialPageFactory = $specialPageFactory;
+		$this->actorNormalization = $actorNormalization;
 	}
 
 	/**
@@ -46,13 +56,13 @@ class SearchTracker {
 	 * @return bool
 	 */
 	public function trace( int $namespace, string $dbKey, UserIdentity $user ): bool {
+		$dbw = $this->loadBalancer->getConnection( DB_PRIMARY );
 		$data = [
 			'est_namespace' => $namespace,
 			'est_title' => $dbKey,
-			'est_user' => $user->getId(),
+			'est_actor' => $user->isRegistered() ? $this->actorNormalization->acquireActorId( $user, $dbw ) : 0,
 		];
 
-		$dbw = $this->loadBalancer->getConnection( DB_PRIMARY );
 		$row = $dbw->selectRow(
 			'bs_extendedsearch_trace',
 			[ 'est_count' ],
@@ -64,6 +74,7 @@ class SearchTracker {
 			return $dbw->insert(
 				'bs_extendedsearch_trace',
 				$data + [
+					'est_user' => $user->getId(),
 					'est_count' => 1,
 					'est_last_view' => $dbw->timestamp(),
 					'est_type' => $namespace === -1 ? 'specialpage' : 'wikipage'
@@ -96,7 +107,7 @@ class SearchTracker {
 			'bs_extendedsearch_trace', [
 				'est_namespace' => $namespace,
 				'est_title' => $dbKey,
-				'est_user' => $user->getId(),
+				'est_actor' => $this->getActorIdForLookup( $user, $dbw ),
 			],
 			__METHOD__
 		);
@@ -108,17 +119,32 @@ class SearchTracker {
 	 * @return Title[]
 	 */
 	public function getForUser( UserIdentity $user ): array {
+		$actorId = $this->getActorIdForLookup( $user, $this->loadBalancer->getConnection( DB_REPLICA ) );
 		// Get most viewed pages in last 2 weeks
 		$res = $this->queryForUser( [
-			'est_user' => $user->getId()
+			'est_actor' => $actorId
 		] );
 		if ( empty( $res ) ) {
 			return $this->queryForUser( [
-				'est_user' => $user->getId()
+				'est_actor' => $actorId
 			] );
 		}
 
 		return $res;
+	}
+
+	/**
+	 * @param UserIdentity $user
+	 * @param IReadableDatabase $db
+	 *
+	 * @return int
+	 */
+	private function getActorIdForLookup( UserIdentity $user, IReadableDatabase $db ): int {
+		if ( !$user->isRegistered() ) {
+			return 0;
+		}
+		// Users without an actor cannot have traces; -1 never matches
+		return $this->actorNormalization->findActorId( $user, $db ) ?? -1;
 	}
 
 	/**

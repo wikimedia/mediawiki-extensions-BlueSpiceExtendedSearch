@@ -855,6 +855,10 @@
 	"AutoloadNamespaces": {
 		"BS\\ExtendedSearch\\": "src/"
 	},
+	"AutoloadClasses": {
+		"PopulateExtendedSearchTraceActor": "maintenance/PopulateExtendedSearchTraceActor.php",
+		"PopulateExtendedSearchHistoryActor": "maintenance/PopulateExtendedSearchHistoryActor.php"
+	},
 	"TestAutoloadNamespaces": {
 		"BS\\ExtendedSearch\\Tests\\": "tests/phpunit/"
 	},

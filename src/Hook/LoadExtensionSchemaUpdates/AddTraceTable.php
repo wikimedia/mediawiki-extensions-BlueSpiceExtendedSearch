@@ -3,6 +3,7 @@
 namespace BS\ExtendedSearch\Hook\LoadExtensionSchemaUpdates;
 
 use BlueSpice\Hook\LoadExtensionSchemaUpdates;
+use PopulateExtendedSearchTraceActor;
 
 class AddTraceTable extends LoadExtensionSchemaUpdates {
 	/**
@@ -16,6 +17,12 @@ class AddTraceTable extends LoadExtensionSchemaUpdates {
 			'bs_extendedsearch_trace',
 			"$dir/maintenance/db/sql/$dbType/bs_extendedsearch_trace-generated.sql"
 		);
+		$this->updater->addExtensionField(
+			'bs_extendedsearch_trace',
+			'est_actor',
+			"$dir/maintenance/db/sql/$dbType/bs_extendedsearch_trace_actor_patch-generated.sql"
+		);
+		$this->updater->addPostDatabaseUpdateMaintenance( PopulateExtendedSearchTraceActor::class );
 	}
 
 	/**

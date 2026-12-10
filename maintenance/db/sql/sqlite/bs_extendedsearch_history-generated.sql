@@ -5,6 +5,7 @@
 CREATE TABLE /*_*/bs_extendedsearch_history (
   esh_id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
   esh_user INTEGER NOT NULL,
+  esh_actor BIGINT UNSIGNED DEFAULT 0 NOT NULL,
   esh_term VARCHAR(255) NOT NULL,
   esh_hits INTEGER DEFAULT 0 NOT NULL,
   esh_hits_approximated SMALLINT DEFAULT 0 NOT NULL,
@@ -12,3 +13,5 @@ CREATE TABLE /*_*/bs_extendedsearch_history (
   esh_autocorrected SMALLINT DEFAULT 0 NOT NULL,
   esh_lookup CLOB DEFAULT NULL
 );
+
+CREATE INDEX esh_actor ON /*_*/bs_extendedsearch_history (esh_actor);

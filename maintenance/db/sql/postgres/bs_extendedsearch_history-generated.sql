@@ -5,6 +5,7 @@
 CREATE TABLE bs_extendedsearch_history (
   esh_id SERIAL NOT NULL,
   esh_user INT NOT NULL,
+  esh_actor BIGINT DEFAULT 0 NOT NULL,
   esh_term VARCHAR(255) NOT NULL,
   esh_hits INT DEFAULT 0 NOT NULL,
   esh_hits_approximated SMALLINT DEFAULT 0 NOT NULL,
@@ -13,3 +14,5 @@ CREATE TABLE bs_extendedsearch_history (
   esh_lookup TEXT DEFAULT NULL,
   PRIMARY KEY(esh_id)
 );
+
+CREATE INDEX esh_actor ON bs_extendedsearch_history (esh_actor);
