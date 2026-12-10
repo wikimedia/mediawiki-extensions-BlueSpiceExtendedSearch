@@ -5,11 +5,13 @@
 CREATE TABLE /*_*/bs_extendedsearch_history (
   esh_id INT AUTO_INCREMENT NOT NULL,
   esh_user INT NOT NULL,
+  esh_actor BIGINT UNSIGNED DEFAULT 0 NOT NULL,
   esh_term VARCHAR(255) NOT NULL,
   esh_hits INT DEFAULT 0 NOT NULL,
   esh_hits_approximated SMALLINT DEFAULT 0 NOT NULL,
   esh_timestamp BINARY(14) DEFAULT NULL,
   esh_autocorrected SMALLINT DEFAULT 0 NOT NULL,
   esh_lookup TEXT DEFAULT NULL,
+  INDEX esh_actor (esh_actor),
   PRIMARY KEY(esh_id)
 ) /*$wgDBTableOptions*/;

@@ -3,6 +3,7 @@
 namespace BS\ExtendedSearch\Hook\LoadExtensionSchemaUpdates;
 
 use BlueSpice\Hook\LoadExtensionSchemaUpdates;
+use PopulateExtendedSearchHistoryActor;
 
 class AddHistoryTable extends LoadExtensionSchemaUpdates {
 	protected function doProcess() {
@@ -13,6 +14,12 @@ class AddHistoryTable extends LoadExtensionSchemaUpdates {
 			'bs_extendedsearch_history',
 			"$dir/maintenance/db/sql/$dbType/bs_extendedsearch_history-generated.sql"
 		);
+		$this->updater->addExtensionField(
+			'bs_extendedsearch_history',
+			'esh_actor',
+			"$dir/maintenance/db/sql/$dbType/bs_extendedsearch_history_actor_patch-generated.sql"
+		);
+		$this->updater->addPostDatabaseUpdateMaintenance( PopulateExtendedSearchHistoryActor::class );
 	}
 
 	/**

@@ -6,9 +6,13 @@ CREATE TABLE /*_*/bs_extendedsearch_trace (
   est_title VARCHAR(255) NOT NULL,
   est_namespace INT NOT NULL,
   est_user INT NOT NULL,
+  est_actor BIGINT UNSIGNED DEFAULT 0 NOT NULL,
   est_type VARCHAR(255) NOT NULL,
   est_count INT DEFAULT 0 NOT NULL,
   est_last_view BINARY(14) NOT NULL,
+  INDEX est_actor (
+    est_actor, est_namespace, est_title
+  ),
   PRIMARY KEY(
     est_title, est_namespace, est_user
   )

@@ -18,6 +18,11 @@
 				"options": { "length": 6, "notnull": true }
 			},
 			{
+				"name": "est_actor",
+				"type": "bigint",
+				"options": { "unsigned": true, "notnull": true, "default": 0 }
+			},
+			{
 				"name": "est_type",
 				"type": "string",
 				"options": { "length": 255, "notnull": true }
@@ -33,7 +38,13 @@
 				"options": { "notnull": true }
 			}
 		],
-		"indexes": [],
+		"indexes": [
+			{
+				"name": "est_actor",
+				"columns": [ "est_actor", "est_namespace", "est_title" ],
+				"unique": false
+			}
+		],
 		"pk": [ "est_title", "est_namespace", "est_user" ]
 	}
 ]

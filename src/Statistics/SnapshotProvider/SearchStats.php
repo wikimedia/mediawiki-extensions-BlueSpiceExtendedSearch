@@ -28,8 +28,11 @@ class SearchStats implements ISnapshotProvider {
 		$ts = $date->mwDate();
 		$nextDay = ( new \DateTime( $ts ) )->modify( '+1 day' )->format( 'Ymd' );
 		$res = $db->select(
-			[ 'bs_extendedsearch_history', 'user' ],
-			[ 'esh_term as term', 'esh_user as user_id', 'user_name', 'COUNT( esh_term ) as hits' ],
+			[ 'bs_extendedsearch_history', 'actor' ],
+			[
+				'esh_term as term', 'actor_user as user_id', 'actor_name as user_name',
+				'COUNT( esh_term ) as hits'
+			],
 			[
 				// Range instead of `LIKE`, as the column is not a string on all database types
 				$db->expr( 'esh_timestamp', '>=', $db->timestamp( $ts . '000000' ) ),
@@ -37,11 +40,11 @@ class SearchStats implements ISnapshotProvider {
 			],
 			__METHOD__,
 			[
-				'GROUP BY' => 'esh_term, esh_user, user_name'
+				'GROUP BY' => 'esh_term, actor_user, actor_name'
 			],
 			[
-				'user' => [
-					"INNER JOIN", [ 'esh_user=user_id' ]
+				'actor' => [
+					"INNER JOIN", [ 'esh_actor=actor_id' ]
 				]
 			]
 		);

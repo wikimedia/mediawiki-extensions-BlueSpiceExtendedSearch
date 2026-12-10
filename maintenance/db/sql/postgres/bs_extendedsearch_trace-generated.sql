@@ -6,10 +6,15 @@ CREATE TABLE bs_extendedsearch_trace (
   est_title VARCHAR(255) NOT NULL,
   est_namespace INT NOT NULL,
   est_user INT NOT NULL,
+  est_actor BIGINT DEFAULT 0 NOT NULL,
   est_type VARCHAR(255) NOT NULL,
   est_count INT DEFAULT 0 NOT NULL,
   est_last_view TIMESTAMPTZ NOT NULL,
   PRIMARY KEY(
     est_title, est_namespace, est_user
   )
+);
+
+CREATE INDEX est_actor ON bs_extendedsearch_trace (
+  est_actor, est_namespace, est_title
 );

@@ -7,6 +7,7 @@ use MediaWiki\SpecialPage\SpecialPage;
 use MediaWiki\SpecialPage\SpecialPageFactory;
 use MediaWiki\Title\Title;
 use MediaWiki\Title\TitleFactory;
+use MediaWiki\User\ActorNormalization;
 use MediaWiki\User\User;
 use PHPUnit\Framework\TestCase;
 use Wikimedia\Rdbms\FakeResultWrapper;
@@ -35,7 +36,7 @@ class SearchTrackerTest extends TestCase {
 				$this->equalTo( [
 					'est_namespace' => 0,
 					'est_title' => 'Test',
-					'est_user' => 1,
+					'est_actor' => 10,
 				] ),
 				$this->equalTo( SearchTracker::class . '::trace' )
 			],
@@ -45,7 +46,7 @@ class SearchTrackerTest extends TestCase {
 				$this->equalTo( [
 					'est_namespace' => 0,
 					'est_title' => 'Test',
-					'est_user' => 1,
+					'est_actor' => 10,
 				] ),
 				$this->equalTo( SearchTracker::class . '::trace' )
 			]
@@ -61,6 +62,7 @@ class SearchTrackerTest extends TestCase {
 				$this->equalTo( [
 					'est_namespace' => 0,
 					'est_title' => 'Test',
+					'est_actor' => 10,
 					'est_user' => 1,
 					'est_count' => 1,
 					'est_last_view' => '123',
@@ -81,13 +83,13 @@ class SearchTrackerTest extends TestCase {
 				$this->equalTo( [
 					'est_namespace' => 0,
 					'est_title' => 'Test',
-					'est_user' => 1,
+					'est_actor' => 10,
 				] ),
 				SearchTracker::class . '::trace'
 			)
 			->willReturn( true );
 
-		$tracker = new SearchTracker( $lb, $tf, $spf );
+		$tracker = new SearchTracker( $lb, $tf, $spf, $this->getActorNormalizationMock() );
 		// Insert first trace
 		$tracker->trace( 0, 'Test', $user );
 		// Insert second trace (update count)
@@ -100,7 +102,7 @@ class SearchTrackerTest extends TestCase {
 	 */
 	public function testGetForUser() {
 		$tracker = $this->getSearchTrackerForRetrieval( [ 'est_namespace', 'est_title', 'est_type' ], [
-			'est_user' => 1,
+			'est_actor' => 10,
 		], 'queryForUser', [ 'ORDER BY' => 'est_last_view DESC', 'LIMIT' => 10 ] );
 
 		$result = $tracker->getForUser( $this->getUserMock() );
@@ -176,7 +178,7 @@ class SearchTrackerTest extends TestCase {
 			'DummySpecial'
 		)->willReturn( $spMock );
 
-		return new SearchTracker( $lb, $tf, $spf );
+		return new SearchTracker( $lb, $tf, $spf, $this->getActorNormalizationMock() );
 	}
 
 	/**
@@ -195,6 +197,17 @@ class SearchTrackerTest extends TestCase {
 	private function getUserMock() {
 		$user = $this->createMock( User::class );
 		$user->method( 'getId' )->willReturn( 1 );
+		$user->method( 'isRegistered' )->willReturn( true );
 		return $user;
+	}
+
+	/**
+	 * @return \PHPUnit\Framework\MockObject\MockObject|ActorNormalization
+	 */
+	private function getActorNormalizationMock() {
+		$actorNormalization = $this->createMock( ActorNormalization::class );
+		$actorNormalization->method( 'acquireActorId' )->willReturn( 10 );
+		$actorNormalization->method( 'findActorId' )->willReturn( 10 );
+		return $actorNormalization;
 	}
 }
