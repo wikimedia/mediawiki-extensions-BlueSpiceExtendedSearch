@@ -166,6 +166,8 @@
 	"bs-extendedsearch-search-center-filter-document-type-special-page-label": "ځانگړی مخ",
 	"bs-extendedsearch-search-center-filter-document-type-user-profile-label": "د کارن پېژنيال",
 	"bs-extendedsearch-search-center-filter-document-type-sanitized-css-label": "رغول شوی سي‌اېس‌اېس",
+	"bs-extendedsearch-search-center-filter-document-type-neowikischema-label": "جوړښتي گارليک",
+	"bs-extendedsearch-search-center-filter-document-type-smw/schema-label": "جوړښتي گارليک",
 	"bs-extendedsearch-source-type-wikipage-label": "ويکي‌مخ",
 	"bs-extendedsearch-source-type-repofile-label": "ځايي دوتنه",
 	"bs-extendedsearch-source-type-specialpage-label": "ځانگړی مخ",
