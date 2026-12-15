@@ -177,5 +177,7 @@
 	"bs-extendedsearch-search-center-filter-document-type-file-label": "دوتنه",
 	"bs-extendedsearch-search-center-filter-document-type-user-profile-label": "د کارن پېژنيال",
 	"bs-extendedsearch-search-center-filter-document-type-sanitized-css-label": "رغول شوی سي‌اېس‌اېس",
-	"bs-extendedsearch-autocomplete-result-primary-no-results-search-label": "\"$1\" لپاره هېڅ پايلې نشته"
+	"bs-extendedsearch-autocomplete-result-primary-no-results-search-label": "\"$1\" لپاره هېڅ پايلې نشته",
+	"bs-extendedsearch-search-center-filter-document-type-neowikischema-label": "جوړښتي گارليک",
+	"bs-extendedsearch-search-center-filter-document-type-smw/schema-label": "جوړښتي گارليک"
 }
