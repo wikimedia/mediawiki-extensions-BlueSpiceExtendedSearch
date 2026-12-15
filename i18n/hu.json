@@ -2,6 +2,7 @@
 	"@metadata": {
 		"authors": [
 			"Hanna Tardos",
+			"Koko1998",
 			"Krisztina",
 			"Tacsipacsi"
 		]
@@ -81,7 +82,7 @@
 	"bs-extendedsearch-tagsearch-input-aria-label": "Keresés",
 	"bs-extendedsearch-autocomplete-popup-primary-results-aria": "Elsődleges eredmények",
 	"bs-extendedsearch-autocomplete-popup-secondary-results-aria": "Másodlagos eredmények",
-	"bs-extendedsearch-autocomplete-context-none": "a teljes wikiben",
+	"bs-extendedsearch-autocomplete-context-none": "ebben a wikiben",
 	"bs-extendedsearch-autocomplete-result-primary-results-label": "Eredmények",
 	"bs-extendedsearch-autocomplete-context-options-label": "Keresés",
 	"bssearchadmin": "Keresési beállítások",
@@ -112,7 +113,7 @@
 	"bs-extendedsearch-user-preferred-namespaces": "Preferált névterek",
 	"bs-extendedsearch-pref-external-file-paths": "Külső fájl elérési út",
 	"bs-extendedsearch-pref-external-file-paths-url-prefix": "URL előtag",
-	"bs-extendedsearch-autocomplete-modified-time-label": "Utolsó módosítás",
+	"bs-extendedsearch-autocomplete-modified-time-label": "Utoljára módosítva: $1",
 	"bs-extendedseach-wikipage-section-more-text": "... további $1",
 	"bs-extendedsearch-search-center-result-redirects-label": "Átirányítva innen:",
 	"bs-extendedsearch-search-center-filter-page_language-label": "Lap nyelve",
