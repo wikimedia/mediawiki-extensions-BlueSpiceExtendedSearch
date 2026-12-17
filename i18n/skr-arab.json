@@ -1,7 +1,8 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
 	"bssearchadmin": "ڳولݨ ایڈمن",
@@ -67,5 +68,6 @@
 	"bs-extendedsearch-autocomplete-context-options-label": "ڳولو",
 	"bs-extendedsearch-search-center-filter-document-type-wikitext-label": "ورقہ",
 	"bs-extendedsearch-search-center-filter-document-type-file-label": "فائل",
-	"bs-extendedsearch-search-center-filter-document-type-user-profile-label": "ورتݨ پروفائل"
+	"bs-extendedsearch-search-center-filter-document-type-user-profile-label": "ورتݨ پروفائل",
+	"bs-extendedsearch-privacy-transparency-history-summary": "BlueSpiceExtendedSearch - ڳولو تاریخ: لفظ (کتنی واری ڳولیا ڳیا): $1"
 }
